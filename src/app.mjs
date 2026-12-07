@@ -3,7 +3,7 @@ import { TEST_FORMAT, TEST_SIZE, createTestSession, testElapsedMs, formatTestTim
 (async function(){
 'use strict';
 // Integration component, not a replacement for the existing shogi application.
-const LIMIT_SECONDS = Object.freeze({3:6,5:10,7:15,9:20,11:30});
+const LIMIT_SECONDS = Object.freeze({3:6,5:10,7:15,9:20,11:30,13:40});
 function validLimit(value) { return Number.isInteger(value)&&value>=1&&value<=300; }
 function normalizeLimits(values) { return Object.fromEntries(Object.entries(LIMIT_SECONDS).map(([m,v])=>[m,validLimit(values?.[m])?values[m]:v])); }
 function defaultMode(mate) { return Number(mate) <= 7 ? 'continuous' : 'deliberate'; }
@@ -122,7 +122,7 @@ function resetResults(db,prefs){return new Promise((res,rej)=>{
 
 const $=id=>document.getElementById(id), sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const uid=()=>crypto.randomUUID?.()||`${Date.now()}-${Math.random().toString(36).slice(2)}`;
-const feedback=createFeedback($('boardHost'),400);const mates=[3,5,7,9,11];
+const feedback=createFeedback($('boardHost'),400);const mates=[3,5,7,9,11,13];
 let manifest,db,prefs={mate:3,collection:'practical',collectionMates:{},timed:false,manualMode:null,source:'bank',positions:{},limits:normalizeLimits()},current=null,pos=null,node=null,attack=null,selected=null,last=null,busy=true,ended=false,assist=false,hadError=false,initialAt=0,firstElapsed=null,stepAt=0,trace=[],sessionId=null,tip=null,pending=null,saveMap=new Map(),queue=[],queueAt=0,cache=new Map(),failedSave=null,attemptTimed=false,attemptLimit=null;
 const collectionNames={practical:'実戦詰将棋',hon:'本詰将棋'};
 let testSession=null,testHistory=[],viewedTest=null,testReview=null,testTicker=null;
@@ -134,7 +134,7 @@ function normalizePrefs(saved){
   const p={...prefs,...(saved&&typeof saved==='object'?saved:{}),limits:normalizeLimits(saved?.limits)};
   p.collection=collectionOf(p);p.source=['bank','review','star'].includes(p.source)?p.source:'bank';
   p.timed=Boolean(p.timed);p.manualMode=['continuous','deliberate'].includes(p.manualMode)?p.manualMode:null;
-  p.positions={};for(const [k,v] of Object.entries(saved?.positions||{}))if(/^(?:hon:)?(?:3|5|7|9|11)$/.test(k)&&Number.isSafeInteger(v)&&v>=0)p.positions[k]=v;
+  p.positions={};for(const [k,v] of Object.entries(saved?.positions||{}))if(/^(?:hon:)?(?:3|5|7|9|11|13)$/.test(k)&&Number.isSafeInteger(v)&&v>=0)p.positions[k]=v;
   p.collectionMates={};for(const c of ['practical','hon'])if(problemCount(saved?.collectionMates?.[c],c))p.collectionMates[c]=saved.collectionMates[c];
   if(!mates.includes(p.mate)||!problemCount(p.mate,p.collection))p.mate=3;
   p.collectionMates[p.collection]=p.mate;return p;
@@ -166,7 +166,7 @@ function refreshHeader(){
   for(let [id,s] of [['bankMode','bank'],['reviewMode','review'],['starMode','star']])$(id).classList.toggle('active',prefs.source===s);
   for(const e of $('collections').children){const active=e.dataset.collection===collection;e.classList.toggle('active',active);e.setAttribute('aria-pressed',String(active));e.disabled=testing||settingsBusy;}
   for(let e of $('mates').children){const d=+e.dataset.mate;e.classList.toggle('active',d===mate);e.disabled=testing||settingsBusy||!problemCount(d);e.title=problemCount(d)?`${problemCount(d)}問`:'この問題集には未収録です';}
-  $('collectionNote').textContent=prefs.collection==='hon'?'本詰将棋：'+mates.filter(d=>problemCount(d,'hon')).map(d=>`${d}手${problemCount(d,'hon')}問`).join('、')+'。'+mates.filter(d=>!problemCount(d,'hon')).map(d=>`${d}手`).join('・')+'詰は未収録です。':'実戦の局面から取り込んだ問題集です。';
+  $('collectionNote').textContent=prefs.collection==='hon'?'本詰将棋：'+mates.filter(d=>problemCount(d,'hon')).map(d=>`${d}手${problemCount(d,'hon')}問`).join('、')+'。':'実戦の局面から取り込んだ問題集です。';
   $('progress').textContent=testing?`${Math.min(testSession.index+1,TEST_SIZE)} / ${TEST_SIZE}`:prefs.source==='bank'?`${Math.min(readPosition()+1,problemCount(prefs.mate))} / ${problemCount(prefs.mate)}`:`${Math.min(queueAt+1,queue.length)} / ${queue.length}`;
   $('testElapsed').hidden=!testing;$('testElapsed').textContent=testing?formatTestTime(testElapsedMs(testSession)):'';
   if(testing)$('countdown').hidden=true;

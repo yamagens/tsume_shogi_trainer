@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Build the self-contained v7 page; optionally replace the verified hon bank.
+"""Build the self-contained v9 page; optionally replace the verified hon bank.
 
-python build.py --hon-data /path/to/selected_910.json
+python build.py --hon-data /path/to/selected_1400.json
 python build.py                       # reproducible build from data/hon_bank.json
 
 Existing practical question blocks are copied byte-for-byte. Hon question IDs
@@ -18,8 +18,8 @@ from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-DEPTHS = (3, 5, 7, 9)
-ID_RE = re.compile(r"^(?:hon-)?T(3|5|7|9)-(\d{2,})$")
+DEPTHS = (3, 5, 7, 9, 11, 13)
+ID_RE = re.compile(r"^(?:hon-)?T(3|5|7|9|11|13)-(\d{2,})$")
 
 
 def require(condition, message):
@@ -102,7 +102,7 @@ def build(hon_data=None):
     ids = [r["id"] for r in rows]
     require(len(set(ids)) == len(ids), "Duplicate problem IDs")
     counts = Counter(r["d"] for r in rows)
-    require(all(counts[d] for d in DEPTHS), "All four hon depths must have questions")
+    require(all(counts[d] for d in DEPTHS), "All six hon depths must have questions")
     registry_path = data_dir / "hon_registry.json"
     registry = json.loads(registry_path.read_text()) if registry_path.exists() else {}
     signatures = {r["id"]: hashlib.sha256(r["sfen"].encode()).hexdigest() for r in rows}
@@ -112,7 +112,7 @@ def build(hon_data=None):
 
     manifest = {"format": "hon-tsume-bank-v1", "collection": "hon", "total": len(rows), "mates": {}}
     scripts = []
-    for depth in (3, 5, 7, 9, 11):
+    for depth in DEPTHS:
         bank = [r for r in rows if r["d"] == depth]
         manifest["mates"][str(depth)] = {
             "count": len(bank), "chunks": (len(bank) + 49) // 50,
