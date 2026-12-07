@@ -166,7 +166,7 @@ function refreshHeader(){
   for(let [id,s] of [['bankMode','bank'],['reviewMode','review'],['starMode','star']])$(id).classList.toggle('active',prefs.source===s);
   for(const e of $('collections').children){const active=e.dataset.collection===collection;e.classList.toggle('active',active);e.setAttribute('aria-pressed',String(active));e.disabled=testing||settingsBusy;}
   for(let e of $('mates').children){const d=+e.dataset.mate;e.classList.toggle('active',d===mate);e.disabled=testing||settingsBusy||!problemCount(d);e.title=problemCount(d)?`${problemCount(d)}問`:'この問題集には未収録です';}
-  $('collectionNote').textContent=prefs.collection==='hon'?'本詰将棋は3・5・7手詰を各300問収録しています。9・11手詰は未収録です。':'実戦の局面から取り込んだ問題集です。';
+  $('collectionNote').textContent=prefs.collection==='hon'?'本詰将棋：'+mates.filter(d=>problemCount(d,'hon')).map(d=>`${d}手${problemCount(d,'hon')}問`).join('、')+'。'+mates.filter(d=>!problemCount(d,'hon')).map(d=>`${d}手`).join('・')+'詰は未収録です。':'実戦の局面から取り込んだ問題集です。';
   $('progress').textContent=testing?`${Math.min(testSession.index+1,TEST_SIZE)} / ${TEST_SIZE}`:prefs.source==='bank'?`${Math.min(readPosition()+1,problemCount(prefs.mate))} / ${problemCount(prefs.mate)}`:`${Math.min(queueAt+1,queue.length)} / ${queue.length}`;
   $('testElapsed').hidden=!testing;$('testElapsed').textContent=testing?formatTestTime(testElapsedMs(testSession)):'';
   if(testing)$('countdown').hidden=true;
@@ -494,7 +494,7 @@ try{
   if(resumed?.status==='active'){testSession=resumed;beginTestTicker();}
   if(prefs.source!=='bank')prepareQueue();await start();
   if(window.__tsumeTest)window.__tsumeTest.ready=true;
-  if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js?v=6',{updateViaCache:'none'}).catch(()=>{});
+  if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js?v=7',{updateViaCache:'none'}).catch(()=>{});
 }catch(e){setStatus('開始できません：'+e.message);window.tsumeBootError('開始できません：'+e.message);$('menu').disabled=true}
 
 })().catch(function(e){window.tsumeBootError(e.message||e);});

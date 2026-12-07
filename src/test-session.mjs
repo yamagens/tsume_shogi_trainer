@@ -14,7 +14,7 @@ function shuffleTestIds(ids, random = Math.random) {
   return result;
 }
 function createTestSession({id, mate, ids, now = Date.now(), random = Math.random}) {
-  testAssert([3, 5, 7].includes(mate), '本詰将棋の3・5・7手詰を選んでください');
+  testAssert([3, 5, 7, 9].includes(mate), '本詰将棋の3・5・7・9手詰を選んでください');
   testAssert(typeof id === 'string' && id.length > 0, 'テストの識別番号がありません');
   testAssert(ids.length === TEST_SIZE && new Set(ids).size === TEST_SIZE, '300問が揃っていません');
   testAssert(ids.every(x => new RegExp('^hon-T' + mate + '-\\d{2,}$').test(x)), '問題の種類が一致しません');
@@ -63,7 +63,7 @@ function testSummary(session, now = Date.now()) {
 function validateTestSession(value, ids) {
   try {
     testAssert(value && value.format === TEST_FORMAT && typeof value.id === 'string' && value.id.length <= 200, '形式');
-    testAssert([3,5,7].includes(value.mate) && value.collection === 'hon', '種類');
+    testAssert([3,5,7,9].includes(value.mate) && value.collection === 'hon', '種類');
     testAssert(['active','completed','stopped'].includes(value.status), '状態');
     testAssert(Array.isArray(value.order) && value.order.length === TEST_SIZE && new Set(value.order).size === TEST_SIZE, '問題数');
     const known = new Set(ids);
