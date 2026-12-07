@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Build the self-contained v5 page; optionally replace the verified hon bank.
+"""Build the self-contained v6 page; optionally replace the verified hon bank.
 
-python build.py --hon-data /path/to/selected_300.json
+python build.py --hon-data /path/to/selected_900.json
 python build.py                       # reproducible build from data/hon_bank.json
 
 Existing practical question blocks are copied byte-for-byte. Hon question IDs
@@ -131,9 +131,10 @@ def build(hon_data=None):
     require(dict(practical_counts) == {3: 3000, 5: 3000, 7: 3000, 9: 1000, 11: 1000},
             "The original practical bank changed")
     rules = re.sub(r"^export \{[^\n]*\};\s*$", "", (src / "rules.mjs").read_text(), flags=re.M)
-    app = re.sub(r"^import \{[^\n]*\} from './rules.mjs';\s*", "", (src / "app.mjs").read_text())
+    app = re.sub(r"^import \{[^\n]*\} from './(?:rules|test-session).mjs';\s*", "", (src / "app.mjs").read_text(), flags=re.M)
+    test_session = re.sub(r"^export \{[^\n]*\};\s*$", "", (src / "test-session.mjs").read_text(), flags=re.M)
     require("'use strict';" in app, "Missing application wrapper")
-    app = app.replace("'use strict';", "'use strict';\n" + rules, 1)
+    app = app.replace("'use strict';", "'use strict';\n" + rules + "\n" + test_session, 1)
     page = (src / "shell.html").read_text()
     for marker, text in {"BOOT": (src / "boot.js").read_text(), "PRACTICAL_BANK": practical,
                          "HON_BANK": "\n".join(scripts), "APP": app}.items():

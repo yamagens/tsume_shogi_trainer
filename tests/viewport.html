@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>詰将棋トレーナー・表示確認</title>
+<style>body{font-family:system-ui;margin:12px;background:#f2f4f6;color:#26323e}h1{font-size:18px}select{font-size:16px;padding:8px}iframe{display:block;border:1px solid #8c99a8;margin:12px auto;background:#fff}p{font-size:13px}</style>
+<h1>詰将棋トレーナー・表示確認</h1>
+<label>表示領域 <select id="size"><option value="430,740">430×740（iPhone向け）</option><option value="320,568">320×568（小さい画面）</option><option value="744,900">744×900（iPad mini向け）</option><option value="932,360">932×360（横向き）</option></select></label>
+<p>画面幅の検査用ページです。端末固有のSafariの検査を代替するものではありません。</p>
+<iframe id="practice" title="詰将棋の練習画面" src="../index.html" width="430" height="740"></iframe>
+<script>document.getElementById('size').onchange=e=>{const [width,height]=e.target.value.split(',');const f=document.getElementById('practice');f.width=width;f.height=height;};</script></html>
